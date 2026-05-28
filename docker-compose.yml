@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  desktop:
+    build:
+      context: .
+      args:
+        VNC_PASSWD: secret      # change me
+        SSH_PASSWD: secret      # change me
+        RESOLUTION: 1280x768
+    image: ubuntu-desktop-novnc:latest
+    container_name: ubuntu-desktop
+    restart: unless-stopped
+    shm_size: "256mb"           # prevents browser/rendering crashes
+    ports:
+      - "6080:6080"             # noVNC web UI  →  http://localhost:6080/vnc.html
+      - "5901:5901"             # raw VNC (optional native client)
+      - "2222:22"               # SSH            →  ssh root@localhost -p 2222
+    environment:
+      - VNC_PASSWD=secret       # override at runtime if desired
+      - SSH_PASSWD=secret       # override at runtime if desired
+      - RESOLUTION=1280x768
+      - TZ=UTC
+    volumes:
+      - desktop-home:/root      # persist /root across restarts (optional)
+
+volumes:
+  desktop-home:
